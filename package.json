@@ -1,0 +1,53 @@
+{
+  "name": "sleepalarm",
+  "author": "vvzvlad",
+  "version": "0.1.0",
+  "description": "Wakes you N hours after falling asleep and calls a webhook.",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Sleep Alarm",
+    "uuid": "f0890d27-9e5f-4300-8e51-8b2c6ecc97e9",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery"
+    ],
+    "capabilities": [
+      "health",
+      "configurable"
+    ],
+    "usesPermissions": [
+      "Internet",
+      "LocalNetwork"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "ready",
+      "wake",
+      "sleep_minutes",
+      "done"
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "font",
+          "name": "FONT_TEXT_20",
+          "file": "fonts/DejaVuSansCondensed.ttf",
+          "characterRegex": "[ -~Ѐ-џ]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_TEXT_28",
+          "file": "fonts/DejaVuSansCondensed.ttf",
+          "characterRegex": "[ -~Ѐ-џ]"
+        }
+      ]
+    }
+  }
+}

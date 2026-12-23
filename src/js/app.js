@@ -1,14 +1,11 @@
-// Phone side of SleepAlarm: the settings page and the wake-up webhook.
+// Phone side of SleepAlarm: the webhook URL setting and the wake-up webhook.
 
-var DEFAULT_HOURS = 8;
-var DEFAULT_URL = 'http://borneo.lc:1991/pebble/alarm';
+var DEFAULT_URL = '';
 
-function loadSettings() {
-  var hours = parseFloat(localStorage.getItem('hours'));
-  return {
-    hours: isNaN(hours) ? DEFAULT_HOURS : hours,
-    url: localStorage.getItem('url') || DEFAULT_URL
-  };
+// A saved empty URL means no webhook, so only a missing one falls back to the default.
+function loadUrl() {
+  var url = localStorage.getItem('url');
+  return url === null ? DEFAULT_URL : url;
 }
 
 function escapeHtml(text) {
@@ -18,28 +15,27 @@ function escapeHtml(text) {
 
 // Self-contained page: on save it goes to `return_to` (the emulator passes it
 // as a query parameter) or, on a phone, to pebblejs://close#.
-function configPage(settings) {
+function configPage(url) {
   var script =
     'function qp(n,d){var m=(location.href||"").match(new RegExp("[?&]"+n+"=([^&#]*)"));' +
     'return m?decodeURIComponent(m[1]):d;}' +
     'var RET=qp("return_to","pebblejs://close#");' +
     'document.getElementById("save").onclick=function(){' +
-    'var o={hours:parseFloat(document.getElementById("hours").value),' +
-    'url:document.getElementById("url").value};' +
+    'var o={url:document.getElementById("url").value};' +
     'document.location=RET+encodeURIComponent(JSON.stringify(o));};';
-  return '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">' +
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>Sleep Alarm</title><style>' +
     'body{font-family:-apple-system,sans-serif;margin:16px}' +
     'label{display:block;margin:16px 0 4px}' +
+    'p{color:#666;margin:4px 0}' +
     'input,button{width:100%;box-sizing:border-box;font-size:18px;padding:8px}' +
     'button{margin-top:24px}' +
     '</style></head><body><h1>Sleep Alarm</h1>' +
-    '<label for="hours">Часов после засыпания</label>' +
-    '<input id="hours" type="number" step="0.5" min="1" value="' + settings.hours + '">' +
-    '<label for="url">Вебхук (POST)</label>' +
-    '<input id="url" type="url" value="' + escapeHtml(settings.url) + '">' +
-    '<button id="save" type="button">Сохранить</button>' +
+    '<label for="url">Webhook URL</label>' +
+    '<input id="url" type="url" value="' + escapeHtml(url) + '">' +
+    '<p>Gets a POST when the alarm rings. Leave empty for none.</p>' +
+    '<button id="save" type="button">Save</button>' +
     '<script>' + script + '<\/script></body></html>';
 }
 
@@ -57,14 +53,9 @@ function sendWithRetry(payload, attempt) {
   });
 }
 
-function sleepMinutes() {
-  return Math.round(loadSettings().hours * 60);
-}
-
-// The watch sends WAKE only after READY reaches it. The hours ride along so a
-// settings message lost earlier is repaired on every launch.
+// The watch sends WAKE only after READY reaches it.
 Pebble.addEventListener('ready', function () {
-  sendWithRetry({ ready: 1, sleep_minutes: sleepMinutes() }, 1);
+  sendWithRetry({ ready: 1 }, 1);
 });
 
 // One webhook per run, even if the watch repeats WAKE.
@@ -75,21 +66,25 @@ Pebble.addEventListener('appmessage', function (e) {
     return;
   }
   woke = true;
-  var url = loadSettings().url;
-  var xhr = new XMLHttpRequest();
+  var url = loadUrl();
   // The watch waits for this before exiting, since exiting stops this script.
   function finish(result) {
-    console.log('webhook POST ' + url + ' -> ' + result);
+    console.log('webhook ' + result);
     Pebble.sendAppMessage({ done: 1 });
   }
+  if (!url) {
+    finish('not set');
+    return;
+  }
+  var xhr = new XMLHttpRequest();
   xhr.onload = function () {
-    finish(xhr.status);
+    finish('POST ' + url + ' -> ' + xhr.status);
   };
   xhr.onerror = function () {
-    finish('error');
+    finish('POST ' + url + ' -> error');
   };
   xhr.ontimeout = function () {
-    finish('timeout');
+    finish('POST ' + url + ' -> timeout');
   };
   xhr.open('POST', url);
   // Below the watch's 30 s wait for DONE.
@@ -98,7 +93,7 @@ Pebble.addEventListener('appmessage', function (e) {
 });
 
 Pebble.addEventListener('showConfiguration', function () {
-  Pebble.openURL('data:text/html;charset=utf-8,' + encodeURIComponent(configPage(loadSettings())));
+  Pebble.openURL('data:text/html;charset=utf-8,' + encodeURIComponent(configPage(loadUrl())));
 });
 
 Pebble.addEventListener('webviewclosed', function (e) {
@@ -109,10 +104,4 @@ Pebble.addEventListener('webviewclosed', function (e) {
   var raw = e.response;
   var settings = JSON.parse(/^\{/.test(raw) ? raw : decodeURIComponent(raw));
   localStorage.setItem('url', settings.url);
-  // An empty or unparsable field (e.g. "7,5") arrives as null: keep the old hours.
-  // Below 1 h is unreachable: the firmware shows a sleep session only after 60 min.
-  if (settings.hours >= 1) {
-    localStorage.setItem('hours', String(settings.hours));
-    sendWithRetry({ sleep_minutes: sleepMinutes() }, 1);
-  }
 });

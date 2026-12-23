@@ -10,7 +10,7 @@ default:
 # host unit tests of the alarm logic
 test:
     mkdir -p build
-    {{cc}} -std=c11 -Wall -Wextra -Icommon -Itests tests/test_sleep_logic.c common/sleep_logic.c -o build/test_sleep_logic
+    {{cc}} -std=c11 -Wall -Wextra -Icommon -Itests tests/test_sleep_logic.c common/sleep_logic.c common/sleep_format.c -o build/test_sleep_logic
     ./build/test_sleep_logic
     node tests/test_app_js.js
 
@@ -33,7 +33,20 @@ e2e:
     rm -rf build/e2e
     mkdir -p build/e2e
     status=0
-    docker run --init --name sleepalarm-e2e --add-host borneo.lc:127.0.0.1 sleepalarm-e2e || status=$?
+    docker run --init --name sleepalarm-e2e --add-host webhook.test:127.0.0.1 sleepalarm-e2e || status=$?
     docker cp sleepalarm-e2e:/tmp/e2e/. build/e2e/ || true
     docker rm sleepalarm-e2e >/dev/null
+    exit $status
+
+# emulator screenshots of every target platform (Docker) into build/screens/<platform>/
+screens:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    docker build --target screens -t sleepalarm-screens .
+    rm -rf build/screens
+    mkdir -p build/screens
+    status=0
+    docker run --init --name sleepalarm-screens sleepalarm-screens || status=$?
+    docker cp sleepalarm-screens:/tmp/screens/. build/screens/ || true
+    docker rm sleepalarm-screens >/dev/null
     exit $status

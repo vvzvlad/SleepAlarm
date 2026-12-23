@@ -14,7 +14,12 @@
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [
-      "emery"
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
     ],
     "capabilities": [
       "health",
@@ -30,22 +35,44 @@
     "messageKeys": [
       "ready",
       "wake",
-      "sleep_minutes",
       "done"
     ],
     "resources": {
       "media": [
         {
-          "type": "font",
-          "name": "FONT_TEXT_20",
-          "file": "fonts/DejaVuSansCondensed.ttf",
-          "characterRegex": "[ -~Ѐ-џ]"
+          "type": "bitmap",
+          "name": "IMAGE_ACTION_PLUS",
+          "file": "images/action_plus.png"
         },
         {
-          "type": "font",
-          "name": "FONT_TEXT_28",
-          "file": "fonts/DejaVuSansCondensed.ttf",
-          "characterRegex": "[ -~Ѐ-џ]"
+          "type": "bitmap",
+          "name": "IMAGE_ACTION_PLUS_OFF",
+          "file": "images/action_plus_off.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMAGE_ACTION_MINUS",
+          "file": "images/action_minus.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMAGE_ACTION_MINUS_OFF",
+          "file": "images/action_minus_off.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMAGE_ACTION_SWITCH_ON",
+          "file": "images/action_switch_on.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMAGE_ACTION_SWITCH_OFF",
+          "file": "images/action_switch_off.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMAGE_ACTION_CROSS",
+          "file": "images/action_cross.png"
         }
       ]
     }

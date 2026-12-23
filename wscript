@@ -1,9 +1,9 @@
 #
-# Build rules for SleepAlarm (Pebble SDK). common/ holds the Pebble-free alarm
-# logic, compiled into the worker and into the host tests.
+# Build rules for SleepAlarm (Pebble SDK). common/ holds the code shared by the
+# app and the worker; its Pebble-free part is also built into the host tests.
 #
-# SLEEPALARM_FAKE_SESSION=1 in the environment builds the emulator test
-# variant: the worker feeds itself one ongoing sleep session instead of Health.
+# SLEEPALARM_FAKE_SESSION=1 or 2 in the environment builds an emulator variant
+# that reads a made-up sleep session instead of Health (common/sleep_source.c).
 #
 import os
 
@@ -27,10 +27,11 @@ def build(ctx):
     for platform in ctx.env.TARGET_PLATFORMS:
         ctx.env = ctx.all_envs[platform]
         ctx.set_group(ctx.env.PLATFORM_NAME)
-        if os.environ.get('SLEEPALARM_FAKE_SESSION'):
-            ctx.env.append_value('DEFINES', 'SLEEPALARM_FAKE_SESSION')
+        fake_session = os.environ.get('SLEEPALARM_FAKE_SESSION')
+        if fake_session:
+            ctx.env.append_value('DEFINES', 'SLEEPALARM_FAKE_SESSION=' + fake_session)
         app_elf = '{}/pebble-app.elf'.format(ctx.env.BUILD_DIR)
-        ctx.pbl_build(source=ctx.path.ant_glob('src/c/**/*.c'),
+        ctx.pbl_build(source=ctx.path.ant_glob(['src/c/**/*.c', 'common/**/*.c']),
                       target=app_elf, bin_type='app', includes=['common'])
         worker_elf = '{}/pebble-worker.elf'.format(ctx.env.BUILD_DIR)
         ctx.pbl_build(source=ctx.path.ant_glob(['worker_src/c/**/*.c', 'common/**/*.c']),

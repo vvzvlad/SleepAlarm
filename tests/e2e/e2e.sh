@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Emulator end-to-end check of the SLEEPALARM_FAKE_SESSION build, run by
-# `just e2e` in the `e2e` Docker stage with borneo.lc resolving to 127.0.0.1.
-# The worker sees a sleep session whose alarm is due a minute after the worker
-# starts; the app must then vibrate and make the phone side POST the webhook.
+# Emulator end-to-end check of the SLEEPALARM_FAKE_SESSION=1 build, run by
+# `just e2e` in the `e2e` Docker stage with webhook.test resolving to 127.0.0.1.
+# The app and the worker see a sleep session whose alarm is due a minute after
+# the app opens; the app must then vibrate and make the phone side POST the webhook.
 # Two cases, each on a fresh emulator: "leave" closes the app before the alarm
 # (the worker launches it), "stay" keeps it open (the worker's message turns it
 # into the ring screen). Logs and screenshots go to /tmp/e2e/<case>.

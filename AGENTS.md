@@ -1,26 +1,13 @@
 # Agent Instructions — SleepAlarm
 
-<!-- ======================================================================
-     BOOTSTRAP — delete this section once its items are closed.
-     ====================================================================== -->
-
-## Project just moved here, work in progress
-
-Moved out of `~/Data/Projects/pebble/` together with the chat that built it. Requirements,
-decisions and verified facts are in `docs/SPEC.md` — read it before writing code; the
-history of the decisions is in this project's hqc session.
-
-Open work:
-
-- [ ] README, MIT LICENSE, appstore listing (`docs/appstore.md`, screenshots from
-      `just screens`)
-- [ ] public repo on GitHub, appstore submission
-
-<!-- ======================= end of BOOTSTRAP ============================== -->
-
 Pebble watchapp for every Pebble with sleep tracking (SDK platforms basalt, chalk, diorite,
 emery, flint, gabbro; the owner wears a Pebble Time 2, `emery`): wakes you N hours after you
-fall asleep and POSTs a webhook when it rings.
+fall asleep and POSTs a webhook when it rings. Requirements, decisions and verified facts:
+`docs/SPEC.md` — read it before writing code.
+
+Published: source https://github.com/vvzvlad/SleepAlarm (MIT), appstore
+https://apps.repebble.com/604ee384f44245aca85c59c2 (developer account vvzvlad, GitHub
+sign-in).
 
 ## Layout
 
@@ -46,6 +33,10 @@ fall asleep and POSTs a webhook when it rings.
   `uvx --python 3.13 --from 'pebble-tool==5.2.0' pebble install --phone <phone-ip> build/out/SleepAlarm.pbw`
   (the phone's address is in Netmap). After an update open the app once on the watch:
   firmware does not restart the worker after an app update.
+- new appstore release — from the laptop: bump `version` in `package.json` (the store wants
+  a new one), `just build`, `pebble login` if logged out, then
+  `uvx --python 3.13 --from 'pebble-tool==5.2.0' pebble publish --pbw build/out/SleepAlarm.pbw --non-interactive --is-published --release-notes '…'`.
+  Listing text, screenshots and how they were made: `docs/appstore.md`.
 
 ## Conventions
 

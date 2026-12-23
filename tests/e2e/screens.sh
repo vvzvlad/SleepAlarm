@@ -12,6 +12,7 @@ out=/tmp/screens
 # $1: platform, $2: .pbw. Boots a fresh emulator and installs the build, which opens the app.
 open_app() {
   pebble ping --emulator "$1" --vnc
+  sleep 2  # the "Ping" popup can appear after ping returns
   pebble emu-button --emulator "$1" --vnc click back  # dismiss the "Ping" popup
   pebble install --emulator "$1" --vnc "$2"
 }

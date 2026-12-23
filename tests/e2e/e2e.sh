@@ -23,6 +23,7 @@ run_case() {
   # Boot the emulator, then replace the pypkjs pebble-tool spawned with one
   # that talks to QEMU through the vibration-logging relay.
   pebble ping --emulator emery --vnc
+  sleep 2  # the "Ping" popup can appear after ping returns
   pebble emu-button --emulator emery --vnc click back  # dismiss the "Ping" popup
   local qemu_port pypkjs_pid
   read -r qemu_port pypkjs_pid < <(python3 -c '
